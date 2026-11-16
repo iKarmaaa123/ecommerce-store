@@ -1,0 +1,20 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: ecommerce
+  namespace: argo-cd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/argoproj/ecommerce-store.git
+    targetRevision: HEAD
+    path: k8s-manifests/apps
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: base
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - ServerSideApply=true

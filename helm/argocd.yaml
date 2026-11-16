@@ -1,0 +1,13 @@
+server:
+  extraArgs:
+  - --insecure
+  service:
+    type: ClusterIP
+  httproute:
+    enabled: true
+    parentRefs:
+    - name: ecommerce-gateway
+      namespace: traefik
+      sectionName: https
+    hostnames:
+    - argocd.ecommerce-project.com
