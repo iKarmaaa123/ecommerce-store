@@ -1,0 +1,16 @@
+ingressShim:
+  defaultIssuerKind: ClusterIssuer
+  defaultIssuerName: issuer
+
+dns01RecursiveNameservers: "8.8.8.8:53"
+dns01RecursiveNameserversOnly: true
+
+serviceAccount:
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::648767092427:role/cert-manager
+
+config:
+  apiVersion: controller.config.cert-manager.io/v1alpha1
+  kind: ControllerConfiguration
+  gatewayAPI:
+    enabled: true
