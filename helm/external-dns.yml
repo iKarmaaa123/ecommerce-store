@@ -1,0 +1,15 @@
+env:
+- name: AWS_DEFAULT_REGION
+  value: us-east-1
+
+serviceAccount:
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::648767092427:role/external-dns
+
+domainFilters:
+  - ecommerce-project.com
+
+policy: sync
+
+sources:
+  - gateway-httproute
