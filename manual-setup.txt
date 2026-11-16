@@ -1,0 +1,40 @@
+kubectl apply -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.6.3/standard-install.yaml
+
+helm install \
+  cert-manager oci://quay.io/jetstack/charts/cert-manager \
+  --namespace cert-manager \
+  --create-namespace \
+  --version 1.21.2 \
+  --set crds.enabled=true \
+  --values helm/cert-manager.yml
+
+helm repo add external-dns https://kubernetes-sigs.github.io/external-dns/
+helm install \
+  external-dns external-dns/external-dns \
+  --namespace external-dns \
+  --create-namespace \
+  --version 1.23.0 \
+  --values helm/external-dns.yml
+
+helm repo add traefik https://traefik.github.io/charts
+helm install traefik traefik/traefik \
+  --namespace traefik \
+  --create-namespace  \
+  --version 42.1.2 \
+  --values helm/traefik-gwapi.yml
+
+helm install \
+  argo-cd oci://ghcr.io/argoproj/argo-helm/argo-cd \
+  --namespace argo-cd \
+  --create-namespace \
+  --version 10.9.6 \
+  --values helm/argocd.yaml
+
+helm install \
+  karpenter oci://public.ecr.aws/karpenter/karpenter \
+  --namespace kube-system \
+  --version 1.15.1 \
+  --values helm/karpenter.yaml 
+
+kubectl apply -f k8s-manifests/issuer/issuer.yml
+kubectl apply -f k8s-manifests/gateway/gateway.yaml
