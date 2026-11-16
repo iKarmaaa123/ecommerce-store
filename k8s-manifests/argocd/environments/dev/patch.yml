@@ -1,0 +1,11 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: ecommerce
+spec:
+  destination:
+    namespace: dev
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

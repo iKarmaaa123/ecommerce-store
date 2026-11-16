@@ -1,0 +1,10 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: ecommerce
+spec:
+  destination:
+    namespace: prod
+  syncPolicy:
+    automated:
+      enabled: false
