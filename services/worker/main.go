@@ -3,12 +3,18 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"log"
 	"net/http"
 	"os"
 	"os/signal"
 	"syscall"
 	"time"
+
+	"github.com/aws/aws-sdk-go-v2/aws"
+	awsconfig "github.com/aws/aws-sdk-go-v2/config"
+	"github.com/aws/aws-sdk-go-v2/service/sqs"
+	"github.com/aws/aws-sdk-go-v2/service/sqs/types"
 )
 
 // Event represents a message from SQS
@@ -36,6 +42,12 @@ func main() {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 
+	awsCfg, err := awsconfig.LoadDefaultConfig(ctx)
+	if err != nil {
+		log.Fatalf("failed to load AWS config: %v", err)
+	}
+	sqsClient := sqs.NewFromConfig(awsCfg)
+
 	// Health check endpoint
 	go func() {
 		mux := http.NewServeMux()
@@ -59,10 +71,10 @@ func main() {
 	}()
 
 	log.Println("Worker started, polling SQS for events...")
-	pollAndProcess(ctx, sqsQueue, services)
+	pollAndProcess(ctx, sqsClient, sqsQueue, services)
 }
 
-func pollAndProcess(ctx context.Context, queueURL string, services map[string]string) {
+func pollAndProcess(ctx context.Context, sqsClient *sqs.Client, queueURL string, services map[string]string) {
 	client := &http.Client{Timeout: 10 * time.Second}
 
 	for {
@@ -71,11 +83,11 @@ func pollAndProcess(ctx context.Context, queueURL string, services map[string]st
 			log.Println("Worker stopped")
 			return
 		default:
-			messages := receiveSQSMessages(ctx, queueURL)
+			messages := receiveSQSMessages(ctx, sqsClient, queueURL)
 
-			for _, raw := range messages {
+			for _, msg := range messages {
 				var event Event
-				if err := json.Unmarshal([]byte(raw), &event); err != nil {
+				if err := json.Unmarshal([]byte(aws.ToString(msg.Body)), &event); err != nil {
 					log.Printf("Failed to parse event: %v", err)
 					continue
 				}
@@ -89,11 +101,13 @@ func pollAndProcess(ctx context.Context, queueURL string, services map[string]st
 				}
 
 				log.Printf("Successfully processed: %s", event.Type)
-				// Delete message from SQS after successful processing
-			}
 
-			if len(messages) == 0 {
-				time.Sleep(5 * time.Second)
+				if _, err := sqsClient.DeleteMessage(ctx, &sqs.DeleteMessageInput{
+					QueueUrl:      aws.String(queueURL),
+					ReceiptHandle: msg.ReceiptHandle,
+				}); err != nil {
+					log.Printf("Failed to delete message from SQS: %v", err)
+				}
 			}
 		}
 	}
@@ -177,13 +191,21 @@ func handleEvent(client *http.Client, services map[string]string, event Event) e
 	return nil
 }
 
-func receiveSQSMessages(ctx context.Context, queueURL string) []string {
-	// Students implement with AWS SDK SQS ReceiveMessage
-	// Use long polling: WaitTimeSeconds = 20
-	// MaxNumberOfMessages = 10
-	// Honour ctx during the long-poll so SIGTERM unblocks cleanly
-	_ = ctx
-	return nil
+func receiveSQSMessages(ctx context.Context, client *sqs.Client, queueURL string) []types.Message {
+	out, err := client.ReceiveMessage(ctx, &sqs.ReceiveMessageInput{
+		QueueUrl:            aws.String(queueURL),
+		MaxNumberOfMessages: 10,
+		WaitTimeSeconds:     20,
+	})
+	if err != nil {
+		if errors.Is(err, context.Canceled) {
+			return nil
+		}
+		log.Printf("Failed to receive messages from SQS: %v", err)
+		time.Sleep(2 * time.Second)
+		return nil
+	}
+	return out.Messages
 }
 
 func getEnv(key, fallback string) string {
