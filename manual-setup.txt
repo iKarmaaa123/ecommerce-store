@@ -1,7 +1,6 @@
 kubectl apply -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.6.3/standard-install.yaml
 
-helm install \
-  cert-manager oci://quay.io/jetstack/charts/cert-manager \
+helm install cert-manager oci://quay.io/jetstack/charts/cert-manager \
   --namespace cert-manager \
   --create-namespace \
   --version 1.21.2 \
@@ -23,18 +22,43 @@ helm install traefik traefik/traefik \
   --version 42.1.2 \
   --values helm/traefik-gwapi.yml
 
-helm install \
-  argo-cd oci://ghcr.io/argoproj/argo-helm/argo-cd \
+helm install argo-cd oci://ghcr.io/argoproj/argo-helm/argo-cd \
   --namespace argo-cd \
   --create-namespace \
   --version 10.9.6 \
   --values helm/argocd.yaml
 
-helm install \
-  karpenter oci://public.ecr.aws/karpenter/karpenter \
+helm install karpenter oci://public.ecr.aws/karpenter/karpenter \
   --namespace kube-system \
   --version 1.15.1 \
-  --values helm/karpenter.yaml 
+  --values helm/karpenter.yaml
+
+helm repo add external-secrets https://charts.external-secrets.io
+helm install external-secrets external-secrets/external-secrets \
+  --namespace external-secrets \
+  --create-namespace \
+  --version 2.15.0 \
+  --values helm/external-secrets.yml
 
 kubectl apply -f k8s-manifests/issuer/issuer.yml
 kubectl apply -f k8s-manifests/gateway/gateway.yaml
+kubectl apply -f k8s-manifests/namespaces/dev.yml
+kubectl apply -f k8s-manifests/namespaces/prod.yml
+
+kubectl apply -f k8s-manifests/storage-class/storage-class.yml
+kubectl apply -f k8s-manifests/volume-snapshot-class/volume-snapshot-class.yml
+kubectl apply -f k8s-manifests/karpenter/karpenter-node-pool.yml
+
+kubectl apply -k k8s-manifests/external-secrets/environments/dev
+kubectl apply -k k8s-manifests/external-secrets/environments/prod
+kubectl get externalsecret,secret -n dev
+
+kubectl apply -k k8s-manifests/configmaps/environments/dev
+kubectl apply -k k8s-manifests/configmaps/environments/prod
+
+kubectl apply -k k8s-manifests/argocd/environments/dev
+kubectl apply -k k8s-manifests/argocd/environments/prod
+kubectl get applications -n argo-cd
+
+kubectl get gateway,httproute -A
+kubectl get certificate -A
