@@ -1,0 +1,4 @@
+resources:
+  - secret-store.yml
+  - postgres-credentials.yml
+  - redis-password.yml
