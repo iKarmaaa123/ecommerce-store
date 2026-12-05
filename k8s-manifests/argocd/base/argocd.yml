@@ -11,10 +11,6 @@ spec:
     path: k8s-manifests/apps
   destination:
     server: https://kubernetes.default.svc
-    namespace: base
   syncPolicy:
-    automated:
-      prune: true
-      selfHeal: true
     syncOptions:
       - ServerSideApply=true
