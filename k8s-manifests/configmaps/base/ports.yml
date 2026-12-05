@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ports
+data:
+  api-gateway.port: "8080"
+  orders.port: "8081"
+  inventory.port: "8082"
+  payment.port: "8083"
+  notifications.port: "8084"
+  shipping.port: "8085"
+  dashboard.port: "8086"

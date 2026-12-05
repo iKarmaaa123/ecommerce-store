@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: endpoints
+data:
+  order.url: "http://order-service:8081"
+  inventory.url: "http://inventory-service:8082"
+  payment.url: "http://payment-service:8083"
+  notifications.url: "http://notification-service:8084"
+  shipping.url: "http://shipping-service:8085"
+  dashboard.url: "http://dashboard-api:8086"
+  database.url: "postgres://<user>:<password>@<host>:5432/<db>"
+  sqs.url: "https://sqs.us-east-1.amazonaws.com/648767092427/ecommerce-queue"
