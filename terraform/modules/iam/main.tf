@@ -83,10 +83,60 @@ resource "aws_iam_role" "worker" {
     Version = "2012-10-17"
     Statement = [
       {
-        Action = ["sts:AssumeRole"]
         Effect = "Allow"
         Principal = {
-          Service = "eks.amazonaws.com"
+          Federated = var.iam_openid_connect_provider
+        }
+        Action = "sts:AssumeRoleWithWebIdentity"
+        Condition = {
+          StringEquals = {
+            "${replace(var.iam_openid_connect_provider_url, "https://", "")}:sub" = "system:serviceaccount:worker:worker"
+            "${replace(var.iam_openid_connect_provider_url, "https://", "")}:aud" = "sts.amazonaws.com"
+          }
+        }
+      },
+    ]
+  })
+}
+
+resource "aws_iam_role" "external_secrets" {
+  name = "external-secrets"
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect = "Allow"
+        Principal = {
+          Federated = var.iam_openid_connect_provider
+        }
+        Action = "sts:AssumeRoleWithWebIdentity"
+        Condition = {
+          StringEquals = {
+            "${replace(var.iam_openid_connect_provider_url, "https://", "")}:sub" = "system:serviceaccount:external-secrets:external-secrets"
+            "${replace(var.iam_openid_connect_provider_url, "https://", "")}:aud" = "sts.amazonaws.com"
+          }
+        }
+      },
+    ]
+  })
+}
+
+resource "aws_iam_role" "ebs_csi_driver" {
+  name = "external-dns"
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect = "Allow"
+        Principal = {
+          Federated = var.iam_openid_connect_provider
+        }
+        Action = "sts:AssumeRoleWithWebIdentity"
+        Condition = {
+          StringEquals = {
+            "${replace(var.iam_openid_connect_provider_url, "https://", "")}:sub" = "system:serviceaccount:kube-system:ebs-csi-controller-sa"
+            "${replace(var.iam_openid_connect_provider_url, "https://", "")}:aud" = "sts.amazonaws.com"
+          }
         }
       },
     ]
@@ -114,6 +164,40 @@ resource "aws_iam_policy" "route_53" {
   })
 }
 
+resource "aws_iam_policy" "secrets_manager" {
+  name = "secrets-manager"
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Action = [
+          "secretsmanager:GetSecretValue",
+          "secretsmanager:DescribeSecret",
+        ]
+        Effect   = "Allow"
+        Resource = "arn:aws:secretsmanager:us-east-1:648767092427:secret:postgres-credentials-*"
+      },
+    ]
+  })
+}
+
+resource "aws_iam_policy" "sqs" {
+  name = "sqs"
+
+  policy = ({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Action = [
+          "sqs:ReceiveMessage",
+          "sqs:DeleteMessage"
+        ]
+      },
+    ]
+  })
+}
+
 resource "aws_iam_role_policy_attachment" "cert_manager" {
   policy_arn = aws_iam_policy.route_53.arn
   role       = aws_iam_role.cert_manager.name
@@ -122,6 +206,16 @@ resource "aws_iam_role_policy_attachment" "cert_manager" {
 resource "aws_iam_role_policy_attachment" "external_dns" {
   policy_arn = aws_iam_policy.route_53.arn
   role       = aws_iam_role.external_dns.name
+}
+
+resource "aws_iam_role_policy_attachment" "secrets_manager" {
+  policy_arn = aws_iam_policy.secrets_manager.arn
+  role       = aws_iam_role.external_secrets.name
+}
+
+resource "aws_iam_role_policy_attachment" "sqs" {
+  policy_arn = aws_iam_policy.sqs.arn
+  role = aws_iam_role.worker.name
 }
 
 resource "aws_iam_role_policy_attachment" "cluster" {
@@ -142,4 +236,9 @@ resource "aws_iam_role_policy_attachment" "node" {
   ])
   policy_arn = each.key
   role       = aws_iam_role.node.name
+}
+
+resource "aws_iam_role_policy_attachment" "node" {
+  policy_arn = "arn:aws:iam::aws:policy/AmazonEBSCSIDriverPolicy"
+  role       = aws_iam_role.ebs_csi_driver.name
 }

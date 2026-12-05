@@ -47,9 +47,20 @@ resource "aws_eks_node_group" "ecommerce_node_group" {
   }
 }
 
-resource "aws_eks_addon" "ecommerce_addons" {
+resource "aws_eks_addon" "eks_pod_identity_agent" {
   cluster_name = aws_eks_cluster.ecommerce_cluster.name
   addon_name   = "eks-pod-identity-agent"
+}
+
+resource "aws_eks_addon" "aws_ebs_csi_driver" {
+  cluster_name = aws_eks_cluster.ecommerce_cluster.name
+  addon_name   = "aws-ebs-csi-driver"
+  service_account_role_arn = var.service_account_role_arn
+}
+
+resource "aws_eks_addon" "snapshot_controller" {
+  cluster_name = aws_eks_cluster.ecommerce_cluster.name
+  addon_name   = "snapshot-controller"
 }
 
 resource "aws_eks_access_entry" "cluster_admin" {

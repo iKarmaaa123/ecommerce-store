@@ -37,6 +37,7 @@ module "eks" {
   enable_endpoint_public_access   = var.enable_endpoint_public_access
   subnet_ids                      = module.vpc.private_subnet_ids
   access_entry_type               = var.access_entry_type
+  service_account_role_arn        = module.iam.ebs_csi_driver_role
 }
 
 module "karpenter" {
@@ -46,4 +47,14 @@ module "karpenter" {
   iam_role_name        = "karpenter-controller"
   node_iam_role_name   = "karpenter-node-role-ecommerce"
   depends_on           = [module.eks]
+}
+
+module "sqs" {
+  source                     = "./modules/sqs"
+  queue_name                 = var.queue_name
+  dlq_name                   = var.dlq_name
+  message_retention_seconds  = var.message_retention_seconds
+  receive_wait_time_seconds  = var.receive_wait_time_seconds
+  visibility_timeout_seconds = var.visibility_timeout_seconds
+  max_receive_count          = var.max_receive_count
 }
