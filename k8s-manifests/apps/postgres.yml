@@ -4,7 +4,7 @@ metadata:
   name: postgres
 spec:
   serviceName: postgres-headless
-  replicas: 3
+  replicas: 1
   selector:
     matchLabels:
       app: postgres
@@ -15,27 +15,27 @@ spec:
     spec:
       containers:
         - name: postgres
-          image: postgres:19
+          image: postgres:18-alpine
           ports:
             - containerPort: 5432
           env:
             - name: POSTGRES_USER
               valueFrom:
                 secretKeyRef:
-                  name: postgres-credentials
+                  name: postgresql-credentials
                   key: username
             - name: POSTGRES_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: postgres-credentials
+                  name: postgresql-credentials
                   key: password
             - name: POSTGRES_DB
-              value: myapp
+              value: ecommerce
             - name: PGDATA
               value: /var/lib/postgresql/data/pgdata
           volumeMounts:
             - name: data
-              mountPath: /var/lib/postgresql/data
+              mountPath: /var/lib/postgresql 
           resources:
             requests:
               cpu: "500m"
@@ -52,11 +52,25 @@ spec:
             initialDelaySeconds: 30
             periodSeconds: 10
   volumeClaimTemplates:
-    - metadata:
-        name: data
-      spec:
-        accessModes: ["ReadWriteOnce"]
-        storageClassName: gp3-storage
-        resources:
-          requests:
-            storage: 20Gi
+  - metadata:
+      name: data
+    spec:
+      accessModes: ["ReadWriteOnce"]
+      storageClassName: gp3-storage
+      resources:
+        requests:
+          storage: 20Gi
+
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres-headless
+spec:
+  clusterIP: None
+  selector:
+    app: postgres
+  ports:
+    - port: 5432
+      targetPort: 5432

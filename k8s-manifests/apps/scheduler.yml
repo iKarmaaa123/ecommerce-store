@@ -14,13 +14,35 @@ spec:
     spec:
       containers:
       - name: scheduler
-        image: nginx:1.14.2
+        image: 648767092427.dkr.ecr.us-east-1.amazonaws.com/scheduler:latest
         env:
-        - name: DATABASE_URL
+        - name: POSTGRES_USER
           valueFrom:
-            configMapKeyRef:
-              name: endpoints
-              key: database.url
+            secretKeyRef:
+              name: postgresql-credentials
+              key: username
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: postgresql-credentials
+              key: password
+        - name: POSTGRES_HOST
+          valueFrom:
+            secretKeyRef:
+              name: postgresql-credentials
+              key: host
+        - name: POSTGRES_PORT
+          valueFrom:
+            secretKeyRef:
+              name: postgresql-credentials
+              key: port
+        - name: POSTGRES_NAME
+          valueFrom:
+            secretKeyRef:
+              name: postgresql-credentials
+              key: dbname
+        - name: DATABASE_URL
+          value: "postgres://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@$(POSTGRES_HOST):$(POSTGRES_PORT)/$(POSTGRES_NAME)?sslmode=disable"
         resources:
           requests:
             cpu: "200m"
