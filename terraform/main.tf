@@ -19,6 +19,7 @@ module "iam" {
   worker_irsa_name  = var.worker_irsa_name
   iam_openid_connect_provider = module.eks.iam_oidc_provider_arn
   iam_openid_connect_provider_url =  module.eks.iam_oidc_provider_url
+  sqs_arn                         =  module.sqs.sqs_arn
 }
 
 module "eks" {

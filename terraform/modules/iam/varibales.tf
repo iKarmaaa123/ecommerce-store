@@ -22,3 +22,8 @@ variable "iam_openid_connect_provider_url" {
     type = string
     description = "url for IAM openid connect provider"
 }
+
+variable "sqs_arn" {
+    type = string
+    description = "Arn of SQS queue"
+}
