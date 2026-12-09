@@ -1,0 +1,6 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: payment-service
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::648767092427:role/payment-service
