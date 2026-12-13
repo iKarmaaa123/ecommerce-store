@@ -23,24 +23,25 @@ metadata:
 spec:
   gatewayClassName: ecommerce-gateway-class
   listeners:
-    - name: http
-      protocol: HTTP
-      port: 8000
-      allowedRoutes:
-        namespaces:
-          from: All
+  - name: http
+    protocol: HTTP
+    port: 8000
+    hostname: "*.ecommerce-project.com"
+    allowedRoutes:
+      namespaces:
+        from: All
 
-    - name: https
-      protocol: HTTPS
-      port: 8443
-      hostname: "*.ecommerce-project.com"
-      tls:
-        mode: Terminate
-        certificateRefs:
-          - name: ecommerce-tls
-      allowedRoutes:
-        namespaces:
-          from: All
+  - name: https
+    protocol: HTTPS
+    port: 8443
+    hostname: "*.ecommerce-project.com"
+    tls:
+      mode: Terminate
+      certificateRefs:
+      - name: ecommerce-tls
+    allowedRoutes:
+      namespaces:
+        from: All
 
 ---
 
@@ -51,11 +52,11 @@ metadata:
   namespace: traefik
 spec:
   parentRefs:
-    - name: ecommerce-gateway
-      sectionName: http
+  - name: ecommerce-gateway
+    sectionName: http
   rules:
-    - filters:
-        - type: RequestRedirect
-          requestRedirect:
-            scheme: https
-            statusCode: 301
+  - filters:
+    - type: RequestRedirect
+      requestRedirect:
+        scheme: https
+        statusCode: 301
