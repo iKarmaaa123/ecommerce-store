@@ -1,0 +1,11 @@
+Terraform:
+
+- sort the toset because toset does not work with terraform resource names.
+
+
+Kubernetes:
+
+- ServiceAccounts not being used by deployments
+- Need to understand the implication of having 2 namespaces (e.g. dev and prod) for gateway api.
+- Need argocd to create other resources - e.g. external secrets, gateways, etc and not just the deployments.
+- Properly configure SQS method for polling messages for any remaining microservice.
