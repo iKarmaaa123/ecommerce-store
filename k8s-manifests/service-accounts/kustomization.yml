@@ -1,5 +1,0 @@
-resources:
- - order-service.yml
- - payment-service.yml
- - shipping-service.yml
- - worker.yml
