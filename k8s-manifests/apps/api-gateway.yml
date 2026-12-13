@@ -53,6 +53,13 @@ spec:
             configMapKeyRef:
               name: ports
               key: api-gateway.port
+        - name: REDIS_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: redis-password
+              key: redis-password
+        - name: REDIS_URL
+          value: "redis://:$(REDIS_PASSWORD)@redis-headless:6379"
         resources:
           requests:
             cpu: "200m"
