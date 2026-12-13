@@ -40,21 +40,14 @@ helm install external-secrets external-secrets/external-secrets \
   --version 2.15.0 \
   --values helm/external-secrets.yml
 
-kubectl apply -f k8s-manifests/issuer/issuer.yml
-kubectl apply -f k8s-manifests/gateway/gateway.yaml
 kubectl apply -f k8s-manifests/namespaces/dev.yml
 kubectl apply -f k8s-manifests/namespaces/prod.yml
+kubectl apply -f k8s-manifests/issuer/issuer.yml
+kubectl apply -f k8s-manifests/gateway/gateway.yaml
 
 kubectl apply -f k8s-manifests/storage-class/storage-class.yml
 kubectl apply -f k8s-manifests/volume-snapshot-class/volume-snapshot-class.yml
 kubectl apply -f k8s-manifests/karpenter/karpenter-node-pool.yml
-
-kubectl apply -k k8s-manifests/external-secrets/environments/dev
-kubectl apply -k k8s-manifests/external-secrets/environments/prod
-kubectl get externalsecret,secret -n dev
-
-kubectl apply -k k8s-manifests/configmaps/environments/dev
-kubectl apply -k k8s-manifests/configmaps/environments/prod
 
 kubectl apply -k k8s-manifests/argocd/environments/dev
 kubectl apply -k k8s-manifests/argocd/environments/prod
