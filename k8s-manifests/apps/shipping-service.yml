@@ -12,6 +12,7 @@ spec:
       labels:
         app: shipping-service
     spec:
+      serviceAccountName: shipping-service
       containers:
       - name: shipping-service
         image: 648767092427.dkr.ecr.us-east-1.amazonaws.com/shipping-service:latest
@@ -44,7 +45,7 @@ spec:
               name: postgresql-credentials
               key: dbname
         - name: DATABASE_URL
-          value: "postgres://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@$(POSTGRES_HOST):$(POSTGRES_PORT)/$(POSTGRES_NAME)?sslmode=disable"
+          value: "postgres://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@$postgres-headless:5432/ecommerce?sslmode=disable"
         - name: SQS_QUEUE_URL
           valueFrom:
             configMapKeyRef:
@@ -81,9 +82,9 @@ spec:
   selector:
     app: shipping-service
   ports:
-    - protocol: TCP
-      port: 8085
-      targetPort: 8085
+  - protocol: TCP
+    port: 8085
+    targetPort: 8085
 
 ---
 
@@ -99,9 +100,9 @@ spec:
   minReplicas: 2
   maxReplicas: 10
   metrics:
-    - type: Resource
-      resource:
-        name: cpu
-        target:
-          type: Utilization
-          averageUtilization: 50
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 50

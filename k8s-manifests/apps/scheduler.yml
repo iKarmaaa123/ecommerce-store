@@ -42,7 +42,7 @@ spec:
               name: postgresql-credentials
               key: dbname
         - name: DATABASE_URL
-          value: "postgres://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@$(POSTGRES_HOST):$(POSTGRES_PORT)/$(POSTGRES_NAME)?sslmode=disable"
+          value: "postgres://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@$postgres-headless:5432/ecommerce?sslmode=disable"
         resources:
           requests:
             cpu: "200m"

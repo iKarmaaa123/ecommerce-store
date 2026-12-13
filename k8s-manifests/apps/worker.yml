@@ -12,6 +12,7 @@ spec:
       labels:
         app: worker
     spec:
+      serviceAccountName: worker
       containers:
       - name: worker
         image: 648767092427.dkr.ecr.us-east-1.amazonaws.com/worker:latest
