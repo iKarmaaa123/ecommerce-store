@@ -9,7 +9,7 @@ resource "aws_sqs_queue" "ecommerce_dlq" {
   name = var.dlq_name
 }
 
-resource "aws_sqs_queue_redrive_policy" "q" {
+resource "aws_sqs_queue_redrive_policy" "dlq" {
   queue_url = aws_sqs_queue.ecommerce.id
   redrive_policy = jsonencode({
     deadLetterTargetArn = aws_sqs_queue.ecommerce_dlq.arn

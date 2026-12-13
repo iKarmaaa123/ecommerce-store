@@ -147,13 +147,3 @@ variable "access_entry_type" {
   type        = string
   description = "Type of access entry"
 }
-
-variable "service_account_role_arn" {
-    type = string
-    description = "IAM role to associate with service account"
-}
-
-variable "sqs_arn" {
-    type = string
-    description = "Arn of SQS queue"
-}

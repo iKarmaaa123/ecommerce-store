@@ -230,8 +230,8 @@ resource "aws_iam_policy" "route_53" {
   })
 }
 
-resource "aws_iam_policy" "secrets_manager_postgresql_credentials" {
-  name = "postgresql-credentials"
+resource "aws_iam_policy" "secrets_manager_credentials" {
+  name = "secretsmanager-credentials"
 
   policy = jsonencode({
     Version = "2012-10-17"
@@ -242,25 +242,10 @@ resource "aws_iam_policy" "secrets_manager_postgresql_credentials" {
           "secretsmanager:DescribeSecret",
         ]
         Effect   = "Allow"
-        Resource = "arn:aws:secretsmanager:us-east-1:648767092427:secret:postgresql-credentials-*"
-      },
-    ]
-  })
-}
-
-resource "aws_iam_policy" "secrets_manager_redis_password" {
-  name = "redis-password"
-
-  policy = jsonencode({
-    Version = "2012-10-17"
-    Statement = [
-      {
-        Action = [
-          "secretsmanager:GetSecretValue",
-          "secretsmanager:DescribeSecret",
+        Resource = [
+          "arn:aws:secretsmanager:us-east-1:648767092427:secret:postgresql-credentials-*",
+          "arn:aws:secretsmanager:us-east-1:648767092427:secret:redis-password-*"
         ]
-        Effect   = "Allow"
-        Resource = "arn:aws:secretsmanager:us-east-1:648767092427:secret:redis-password-*"
       },
     ]
   })
@@ -274,6 +259,7 @@ resource "aws_iam_policy" "sqs" {
     Statement = [
       {
         Action = [
+          "sqs:SendMessage",
           "sqs:ReceiveMessage",
           "sqs:DeleteMessage"
         ]
@@ -295,11 +281,7 @@ resource "aws_iam_role_policy_attachment" "external_dns" {
 }
 
 resource "aws_iam_role_policy_attachment" "secrets_manager" {
-  for_each = toset([
-    aws_iam_policy.secrets_manager_postgresql_credentials, 
-    aws_iam_policy.secrets_manager_redis_password
-  ])
-  policy_arn = each.value.arn
+  policy_arn = aws_iam_policy.secrets_manager_credentials.arn
   role       = aws_iam_role.external_secrets.name
 }
 
@@ -335,6 +317,6 @@ resource "aws_iam_role_policy_attachment" "node" {
 }
 
 resource "aws_iam_role_policy_attachment" "ebs_csi_driver" {
-  policy_arn = "arn:aws:iam::aws:policy/AmazonEBSCSIDriverPolicy"
+  policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonEBSCSIDriverPolicy"
   role       = aws_iam_role.ebs_csi_driver.name
 }

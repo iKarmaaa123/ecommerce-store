@@ -47,6 +47,8 @@ module "karpenter" {
   cluster_name         = module.eks.cluster_name
   iam_role_name        = "karpenter-controller"
   node_iam_role_name   = "karpenter-node-role-ecommerce"
+  iam_role_use_name_prefix = false
+  node_iam_role_use_name_prefix = false
   depends_on           = [module.eks]
 }
 
