@@ -1,0 +1,9 @@
+resources:
+- ../../base
+
+nameSuffix: -prod
+
+namespace: prod
+
+patches:
+- path: patch.yml

@@ -85,36 +85,9 @@ spec:
   selector:
     app: api-gateway
   ports:
-    - protocol: TCP
-      port: 80
-      targetPort: 8080
-
----
-
-apiVersion: gateway.networking.k8s.io/v1
-kind: HTTPRoute
-metadata:
-  name: api-gateway-route
-spec:
-  parentRefs:
-  - name: ecommerce-gateway
-    namespace: traefik
-  hostnames:
-  - "app.ecommerce-project.com"
-  rules:
-  - matches:
-    - path:
-        type: PathPrefix
-        value: /api
-    - path:
-        type: PathPrefix
-        value: /auth
-    - path:
-        type:  PathPrefix
-        value: /
-    backendRefs:
-    - name: api-gateway
-      port: 80
+  - protocol: TCP
+    port: 80
+    targetPort: 8080
 
 ---
 
@@ -130,9 +103,9 @@ spec:
   minReplicas: 2
   maxReplicas: 10
   metrics:
-    - type: Resource
-      resource:
-        name: cpu
-        target:
-          type: Utilization
-          averageUtilization: 50
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 50
