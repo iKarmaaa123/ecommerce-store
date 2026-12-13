@@ -10,10 +10,15 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"strconv"
 	"strings"
+	"sync"
 	"syscall"
 	"time"
 
+	"github.com/aws/aws-sdk-go-v2/aws"
+	awsconfig "github.com/aws/aws-sdk-go-v2/config"
+	"github.com/aws/aws-sdk-go-v2/service/sqs"
 	_ "github.com/lib/pq"
 )
 
@@ -43,6 +48,7 @@ func main() {
 	mux.HandleFunc("/healthz", handleHealth)
 	mux.HandleFunc("/charge", handleCharge)
 	mux.HandleFunc("/refund", handleRefund)
+	mux.HandleFunc("/payments", handlePayments)
 	mux.HandleFunc("/ledger", handleLedger)
 	mux.HandleFunc("/balance/", handleBalance)
 
@@ -307,6 +313,60 @@ func handleRefund(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+func handlePayments(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		httpError(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	orderID, err := strconv.Atoi(r.URL.Query().Get("order_id"))
+	if err != nil {
+		httpError(w, "order_id query parameter required", http.StatusBadRequest)
+		return
+	}
+
+	// Refund rows share the payments table; exclude them so callers see only charges.
+	rows, err := db.Query(
+		`SELECT id, order_id, customer_id, amount, currency, status, created_at
+		 FROM payments
+		 WHERE order_id = $1 AND (method IS NULL OR method != 'refund')
+		 ORDER BY created_at DESC`,
+		orderID,
+	)
+	if err != nil {
+		httpError(w, "query failed", http.StatusInternalServerError)
+		return
+	}
+	defer rows.Close()
+
+	type Payment struct {
+		ID         string  `json:"id"`
+		OrderID    int     `json:"order_id"`
+		CustomerID string  `json:"customer_id"`
+		Amount     float64 `json:"amount"`
+		Currency   string  `json:"currency"`
+		Status     string  `json:"status"`
+		CreatedAt  string  `json:"created_at"`
+	}
+
+	payments := []Payment{}
+	for rows.Next() {
+		var p Payment
+		if err := rows.Scan(&p.ID, &p.OrderID, &p.CustomerID, &p.Amount, &p.Currency, &p.Status, &p.CreatedAt); err != nil {
+			httpError(w, "scan failed", http.StatusInternalServerError)
+			return
+		}
+		payments = append(payments, p)
+	}
+	if err := rows.Err(); err != nil {
+		httpError(w, "iteration failed", http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(payments)
+}
+
 func handleLedger(w http.ResponseWriter, r *http.Request) {
 	rows, err := db.Query(
 		`SELECT le.id, le.payment_id, le.entry_type, le.debit, le.credit, le.currency, le.description, le.created_at
@@ -384,6 +444,38 @@ func publishEvent(eventType string, payload map[string]interface{}) {
 	}
 	data, _ := json.Marshal(event)
 	log.Printf("Event -> SQS: %s", string(data))
+
+	client, err := getSQSClient()
+	if err != nil {
+		log.Printf("SQS client error: %v", err)
+		return
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	if _, err := client.SendMessage(ctx, &sqs.SendMessageInput{
+		QueueUrl:    aws.String(sqsQueue),
+		MessageBody: aws.String(string(data)),
+	}); err != nil {
+		log.Printf("SQS SendMessage failed for %s: %v", eventType, err)
+	}
+}
+
+var (
+	sqsOnce   sync.Once
+	sqsClient *sqs.Client
+	sqsErr    error
+)
+
+func getSQSClient() (*sqs.Client, error) {
+	sqsOnce.Do(func() {
+		cfg, err := awsconfig.LoadDefaultConfig(context.Background())
+		if err != nil {
+			sqsErr = err
+			return
+		}
+		sqsClient = sqs.NewFromConfig(cfg)
+	})
+	return sqsClient, sqsErr
 }
 
 func httpError(w http.ResponseWriter, msg string, code int) {

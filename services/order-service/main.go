@@ -10,9 +10,13 @@ import (
 	"os"
 	"os/signal"
 	"strings"
+	"sync"
 	"syscall"
 	"time"
 
+	"github.com/aws/aws-sdk-go-v2/aws"
+	awsconfig "github.com/aws/aws-sdk-go-v2/config"
+	"github.com/aws/aws-sdk-go-v2/service/sqs"
 	_ "github.com/lib/pq"
 )
 
@@ -385,7 +389,38 @@ func publishEvent(eventType string, payload map[string]interface{}) {
 	}
 	data, _ := json.Marshal(event)
 	log.Printf("Event -> SQS: %s", string(data))
-	// Students implement actual SQS SendMessage here
+
+	client, err := getSQSClient()
+	if err != nil {
+		log.Printf("SQS client error: %v", err)
+		return
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	if _, err := client.SendMessage(ctx, &sqs.SendMessageInput{
+		QueueUrl:    aws.String(sqsQueue),
+		MessageBody: aws.String(string(data)),
+	}); err != nil {
+		log.Printf("SQS SendMessage failed for %s: %v", eventType, err)
+	}
+}
+
+var (
+	sqsOnce   sync.Once
+	sqsClient *sqs.Client
+	sqsErr    error
+)
+
+func getSQSClient() (*sqs.Client, error) {
+	sqsOnce.Do(func() {
+		cfg, err := awsconfig.LoadDefaultConfig(context.Background())
+		if err != nil {
+			sqsErr = err
+			return
+		}
+		sqsClient = sqs.NewFromConfig(cfg)
+	})
+	return sqsClient, sqsErr
 }
 
 func httpError(w http.ResponseWriter, msg string, code int) {
