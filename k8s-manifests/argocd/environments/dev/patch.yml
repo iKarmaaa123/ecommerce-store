@@ -1,9 +1,25 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: ecommerce-dev
+  name: ecommerce
   namespace: argo-cd
 spec:
+  sources:
+  - repoURL: https://github.com/iKarmaaa123/ecommerce-store.git
+    targetRevision: HEAD
+    path: k8s-manifests/apps
+  - repoURL: https://github.com/iKarmaaa123/ecommerce-store.git
+    targetRevision: HEAD
+    path: k8s-manifests/configmaps/environments/dev
+  - repoURL: https://github.com/iKarmaaa123/ecommerce-store.git
+    targetRevision: HEAD
+    path: k8s-manifests/external-secrets/environments/dev
+  - repoURL: https://github.com/iKarmaaa123/ecommerce-store.git
+    targetRevision: HEAD
+    path: k8s-manifests/service-accounts/environments/dev
+  - repoURL: https://github.com/iKarmaaa123/ecommerce-store.git
+    targetRevision: HEAD
+    path: k8s-manifests/apps/environments/dev
   destination:
     namespace: dev
   syncPolicy:

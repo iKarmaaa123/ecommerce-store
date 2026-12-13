@@ -1,5 +1,7 @@
 resources:
-  - ../../base
+- ../../base
+
+nameSuffix: -prod
 
 patches:
-  - path: patch.yml
+- path: patch.yml

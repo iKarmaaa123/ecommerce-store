@@ -5,12 +5,9 @@ metadata:
   namespace: argo-cd
 spec:
   project: default
-  source:
-    repoURL: https://github.com/iKarmaaa123/ecommerce-store
-    targetRevision: HEAD
-    path: k8s-manifests/apps
+  
   destination:
     server: https://kubernetes.default.svc
   syncPolicy:
     syncOptions:
-      - ServerSideApply=true
+    - ServerSideApply=true
