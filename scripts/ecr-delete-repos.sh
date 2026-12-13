@@ -11,5 +11,5 @@ service_names=(
 )
 
 for service in ${service_names[@]}; do
-  aws ecr delete-repository --repository-name $service
+  aws ecr delete-repository --repository-name $service --force
 done
