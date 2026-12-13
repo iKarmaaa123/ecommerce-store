@@ -7,9 +7,9 @@ serviceAccount:
     eks.amazonaws.com/role-arn: arn:aws:iam::648767092427:role/external-dns
 
 domainFilters:
-  - ecommerce-project.com
+- ecommerce-project.com
 
 policy: sync
 
 sources:
-  - gateway-httproute
+- gateway-httproute

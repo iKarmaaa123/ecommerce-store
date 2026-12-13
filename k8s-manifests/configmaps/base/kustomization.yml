@@ -1,4 +1,4 @@
 resources:
-  - ports.yml
-  - endpoints.yml
-  - redis.yml
+- ports.yml
+- endpoints.yml
+- redis.yml
