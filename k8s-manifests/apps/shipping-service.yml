@@ -29,21 +29,6 @@ spec:
             secretKeyRef:
               name: postgresql-credentials
               key: password
-        - name: POSTGRES_HOST
-          valueFrom:
-            secretKeyRef:
-              name: postgresql-credentials
-              key: host
-        - name: POSTGRES_PORT
-          valueFrom:
-            secretKeyRef:
-              name: postgresql-credentials
-              key: port
-        - name: POSTGRES_NAME
-          valueFrom:
-            secretKeyRef:
-              name: postgresql-credentials
-              key: dbname
         - name: DATABASE_URL
           value: "postgres://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@$postgres-headless:5432/ecommerce?sslmode=disable"
         - name: SQS_QUEUE_URL

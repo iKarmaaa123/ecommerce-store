@@ -1,7 +1,7 @@
 apiVersion: karpenter.sh/v1
 kind: NodePool
 metadata:
-  name: default
+  name: karpenter-node-pool
 spec:
   template:
     spec:
@@ -24,7 +24,7 @@ spec:
       nodeClassRef:
         group: karpenter.k8s.aws
         kind: EC2NodeClass
-        name: default
+        name: karpenter-ec2-node-class
       expireAfter: 720h
   limits:
     cpu: 1000
@@ -35,7 +35,7 @@ spec:
 apiVersion: karpenter.k8s.aws/v1
 kind: EC2NodeClass
 metadata:
-  name: default
+  name: karpenter-ec2-node-class
 spec:
   role: "karpenter-node-role-ecommerce"
   amiSelectorTerms:
