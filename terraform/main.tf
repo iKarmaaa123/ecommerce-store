@@ -10,6 +10,7 @@ module "vpc" {
   private_route_table_name  = var.private_route_table_name
   internet_gateway_name     = var.internet_gateway_name
   cluster_name              = var.cluster_name
+  eks_cluster_security_group_id = module.eks.eks_cluster_security_group_id
 }
 
 module "iam" {

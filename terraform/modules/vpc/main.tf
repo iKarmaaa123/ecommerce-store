@@ -33,6 +33,12 @@ resource "aws_subnet" "private" {
   }
 }
 
+resource "aws_ec2_tag" "karpenter_discovery" {
+  resource_id = var.eks_cluster_security_group_id
+  key         = "karpenter.sh/discovery"
+  value       = var.cluster_name
+}
+
 resource "aws_internet_gateway" "gw" {
   vpc_id = aws_vpc.main.id
 

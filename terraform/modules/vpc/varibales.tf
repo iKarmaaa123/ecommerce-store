@@ -47,3 +47,8 @@ variable "cluster_name" {
     type = string
     description = "Name of EKS cluster"
 }
+
+variable "eks_cluster_security_group_id" {
+    type = string
+    description = "Resource ID for EKS Cluster security group"
+}
