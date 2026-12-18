@@ -39,9 +39,14 @@ spec:
           mountPath: /data
         livenessProbe:
           exec:
-            command: ["redis-cli", "PING"]
-          initialDelaySeconds: 5
+            command: ["sh", "-c", "REDISCLI_AUTH=\"$REDIS_PASSWORD\" redis-cli PING | grep -q PONG"]
+          initialDelaySeconds: 10
           periodSeconds: 10
+        readinessProbe:
+          exec:
+            command: ["sh", "-c", "REDISCLI_AUTH=\"$REDIS_PASSWORD\" redis-cli PING | grep -q PONG"]
+          initialDelaySeconds: 5
+          periodSeconds: 5
       volumes:
       - name: redis-config
         configMap:

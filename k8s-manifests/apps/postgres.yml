@@ -45,12 +45,13 @@ spec:
             memory: "4Gi"
         livenessProbe:
           exec:
-            command:
-            - pg_isready
-            - -U
-            - postgres
+            command: ["pg_isready", "-U", "postgres", "-d", "ecommerce"]
           initialDelaySeconds: 30
           periodSeconds: 10
+        readinessProbe:
+          exec:
+            command: ["pg_isready", "-U", "postgres", "-d", "ecommerce"]
+          periodSeconds: 5
   volumeClaimTemplates:
   - metadata:
       name: data

@@ -33,7 +33,11 @@ spec:
           httpGet:
             path: /livez
             port: 8090
+          initialDelaySeconds: 10
+          periodSeconds: 10
         readinessProbe:
           httpGet:
             path: /healthz
             port: 8090
+          initialDelaySeconds: 5
+          periodSeconds: 5

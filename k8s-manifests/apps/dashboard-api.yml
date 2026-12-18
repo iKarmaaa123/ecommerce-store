@@ -29,7 +29,7 @@ spec:
               name: postgresql-credentials
               key: password
         - name: DATABASE_URL
-          value: "postgres://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@$postgres-headless:5432/ecommerce?sslmode=disable"
+          value: "postgres://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@postgres-headless:5432/ecommerce?sslmode=disable"
         - name: PORT
           valueFrom:
             configMapKeyRef:
@@ -46,10 +46,14 @@ spec:
           httpGet:
             path: /livez
             port: 8086
+          initialDelaySeconds: 10
+          periodSeconds: 10
         readinessProbe:
           httpGet:
             path: /healthz
             port: 8086
+          initialDelaySeconds: 5
+          periodSeconds: 5
 
 ---
 
