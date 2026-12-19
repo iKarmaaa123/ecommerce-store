@@ -39,7 +39,7 @@ spec:
           httpGet:
             path: /livez
             port: 8091
-          initialDelaySeconds: 10
+          initialDelaySeconds: 15
           periodSeconds: 10
         readinessProbe:
           httpGet:

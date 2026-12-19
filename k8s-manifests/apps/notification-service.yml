@@ -1,19 +1,19 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: notification-service
+  name: notification
 spec:
   replicas: 3
   selector:
     matchLabels:
-      app: notification-service
+      app: notification
   template:
     metadata:
       labels:
-        app: notification-service
+        app: notification
     spec:
       containers:
-      - name: notification-service
+      - name: notification
         image: 648767092427.dkr.ecr.us-east-1.amazonaws.com/notification-service:latest
         ports:
         - containerPort: 8084
@@ -46,7 +46,7 @@ spec:
           httpGet:
             path: /livez
             port: 8084
-          initialDelaySeconds: 10
+          initialDelaySeconds: 15
           periodSeconds: 10
         readinessProbe:
           httpGet:
@@ -60,10 +60,10 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: notification-service
+  name: notification
 spec:
   selector:
-    app: notification-service
+    app: notification
   ports:
   - protocol: TCP
     port: 8084
@@ -74,12 +74,12 @@ spec:
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
-  name: notification-service-pod-autoscaler
+  name: notification-pod-autoscaler
 spec:
   scaleTargetRef:
     apiVersion: apps/v1
     kind: Deployment
-    name: notification-service
+    name: notification
   minReplicas: 2
   maxReplicas: 10
   metrics:

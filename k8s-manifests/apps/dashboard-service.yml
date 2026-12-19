@@ -1,19 +1,19 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: dashboard-api
+  name: dashboard
 spec:
   replicas: 3
   selector:
     matchLabels:
-      app: dashboard-api
+      app: dashboard
   template:
     metadata:
       labels:
-        app: dashboard-api
+        app: dashboard
     spec:
       containers:
-      - name: dashboard-api
+      - name: dashboard
         image: 648767092427.dkr.ecr.us-east-1.amazonaws.com/dashboard-api:latest
         ports:
         - containerPort: 8086
@@ -60,10 +60,10 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: dashboard-api
+  name: dashboard
 spec:
   selector:
-    app: dashboard-api
+    app: dashboard
   ports:
   - protocol: TCP
     port: 8086
@@ -74,12 +74,12 @@ spec:
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
-  name: dashboard-api-pod-autoscaler
+  name: dashboard-pod-autoscaler
 spec:
   scaleTargetRef:
     apiVersion: apps/v1
     kind: Deployment
-    name: dashboard-api
+    name: dashboard
   minReplicas: 3
   maxReplicas: 10
   metrics:

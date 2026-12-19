@@ -1,20 +1,20 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: shipping-service
+  name: shipping
 spec:
   replicas: 3
   selector:
     matchLabels:
-      app: shipping-service
+      app: shipping
   template:
     metadata:
       labels:
-        app: shipping-service
+        app: shipping
     spec:
       serviceAccountName: shipping-service
       containers:
-      - name: shipping-service
+      - name: shipping
         image: 648767092427.dkr.ecr.us-east-1.amazonaws.com/shipping-service:latest
         ports:
         - containerPort: 8085
@@ -52,7 +52,7 @@ spec:
           httpGet:
             path: /livez
             port: 8085
-          initialDelaySeconds: 10
+          initialDelaySeconds: 15
           periodSeconds: 10
         readinessProbe:
           httpGet:
@@ -66,10 +66,10 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: shipping-service
+  name: shipping
 spec:
   selector:
-    app: shipping-service
+    app: shipping
   ports:
   - protocol: TCP
     port: 8085
@@ -80,12 +80,12 @@ spec:
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
-  name: shipping-service-pod-autoscaler
+  name: shipping-pod-autoscaler
 spec:
   scaleTargetRef:
     apiVersion: apps/v1
     kind: Deployment
-    name: shipping-service
+    name: shipping
   minReplicas: 2
   maxReplicas: 10
   metrics:

@@ -1,19 +1,19 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: inventory-service
+  name: inventory
 spec:
   replicas: 3
   selector:
     matchLabels:
-      app: inventory-service
+      app: inventory
   template:
     metadata:
       labels:
-        app: inventory-service
+        app: inventory
     spec:
       containers:
-      - name: inventory-service
+      - name: inventory
         image: 648767092427.dkr.ecr.us-east-1.amazonaws.com/inventory-service:latest
         ports:
         - containerPort: 8082
@@ -46,7 +46,7 @@ spec:
           httpGet:
             path: /livez
             port: 8082
-          initialDelaySeconds: 10
+          initialDelaySeconds: 15
           periodSeconds: 10
         readinessProbe:
           httpGet:
@@ -60,10 +60,10 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: inventory-service
+  name: inventory
 spec:
   selector:
-    app: inventory-service
+    app: inventory
   ports:
   - protocol: TCP
     port: 8082
@@ -74,12 +74,12 @@ spec:
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
-  name: inventory-service-pod-autoscaler
+  name: inventory-pod-autoscaler
 spec:
   scaleTargetRef:
     apiVersion: apps/v1
     kind: Deployment
-    name: inventory-service
+    name: inventory
   minReplicas: 2
   maxReplicas: 10
   metrics:
